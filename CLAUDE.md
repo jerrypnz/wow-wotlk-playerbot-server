@@ -6,7 +6,7 @@ Handoff for future Claude sessions. Read once, then act.
 
 This is a **user-owned config repo at root** wrapping a much larger AzerothCore + mod-playerbots checkout that lives gitignored under `upstream/`. Do NOT commit anything inside `upstream/` to the root repo — it has its own `.git` (the mod-playerbots fork) and is treated as opaque dependencies from this repo's point of view.
 
-User-owned (tracked in root repo): `docker-compose.override.yml`, `start.sh`, `backup.sh`, `restore.sh`, `config/modules/*.conf`, `README.md`, this file, `.gitignore`.
+User-owned (tracked in root repo): `docker-compose.override.yml`, `compose.sh`, `start.sh`, `stop.sh`, `build.sh`, `backup.sh`, `restore.sh`, `config/modules/*.conf`, `README.md`, this file, `.gitignore`.
 
 Upstream (gitignored): `upstream/azerothcore-wotlk/` — entire AC fork tree, including the 7 nested module clones inside its `modules/` dir.
 
@@ -24,22 +24,17 @@ Upstream (gitignored): `upstream/azerothcore-wotlk/` — entire AC fork tree, in
 
 **Upstream pinning** — `upstream.lock` (TSV: path / remote / branch / sha) records the exact commit of each upstream repo. `./build.sh` reads it to clone/checkout. `./build.sh --update` is the only thing that mutates the lockfile. NEVER edit an upstream file and forget to bump `upstream.lock` to the new commit — the next `./build.sh` will reset HEAD and clobber your edits.
 
-For docker compose work that isn't wrapped by a script:
+For docker compose work that isn't wrapped by a script, use `./compose.sh` — it pins `COMPOSE_PROJECT_NAME` and the two `-f` files and `exec`s `docker compose` with your args appended:
 
 ```bash
-export COMPOSE_PROJECT_NAME=wow-wotlk-playerbot-server
-COMPOSE="docker compose
-  -f upstream/azerothcore-wotlk/docker-compose.yml
-  -f docker-compose.override.yml"
-
-$COMPOSE ps
-$COMPOSE logs -f ac-worldserver
-$COMPOSE build ac-worldserver ac-authserver ac-db-import   # rebuild image after adding/changing a module
-$COMPOSE restart ac-worldserver                            # pick up DB or runtime conf changes
-$COMPOSE down                                              # stop (volumes preserved)
+./compose.sh ps
+./compose.sh logs -f ac-worldserver
+./compose.sh build ac-worldserver ac-authserver ac-db-import   # rebuild image after adding/changing a module
+./compose.sh restart ac-worldserver                            # pick up DB or runtime conf changes
+./compose.sh down                                              # stop (volumes preserved)
 ```
 
-The `COMPOSE_PROJECT_NAME` export is **critical** — without it the project name defaults to `azerothcore-wotlk` (from the directory of the first `-f` file), which creates new empty volumes and "loses" all the user's data. Pin it.
+The `COMPOSE_PROJECT_NAME` pin inside `compose.sh` is **critical** — without it the project name defaults to `azerothcore-wotlk` (from the directory of the first `-f` file), which creates new empty volumes and "loses" all the user's data. Always invoke docker compose for this stack through `compose.sh` rather than running `docker compose` directly.
 
 ## Config flow
 

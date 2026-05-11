@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export COMPOSE_PROJECT_NAME=wow-wotlk-playerbot-server
+cd "$(dirname "$0")"
 
 BACKUP_DIR="$HOME/Backups/wow-playerbots"
 FILE="${1:-}"
@@ -28,9 +28,5 @@ gunzip -c "$FILE" | docker exec -i ac-database mysql -uroot -ppassword
 
 echo
 echo "Restore complete. Restarting worldserver to pick up the new state..."
-cd "$(dirname "$0")"
-docker compose \
-    -f upstream/azerothcore-wotlk/docker-compose.yml \
-    -f docker-compose.override.yml \
-    restart ac-worldserver
+./compose.sh restart ac-worldserver
 echo "Done."

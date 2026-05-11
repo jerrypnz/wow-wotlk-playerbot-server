@@ -6,13 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-export COMPOSE_PROJECT_NAME=wow-wotlk-playerbot-server
-
 LOCK=upstream.lock
-COMPOSE_ARGS=(
-    -f upstream/azerothcore-wotlk/docker-compose.yml
-    -f docker-compose.override.yml
-)
 
 usage() {
     cat <<EOF
@@ -195,7 +189,7 @@ case "${1:-}" in
         read_lock cmd_sync_one
         echo
         echo "Building docker images (ac-worldserver, ac-authserver, ac-db-import)..."
-        docker compose "${COMPOSE_ARGS[@]}" build ac-worldserver ac-authserver ac-db-import
+        ./compose.sh build ac-worldserver ac-authserver ac-db-import
         echo
         echo "Done. Start with ./start.sh"
         ;;

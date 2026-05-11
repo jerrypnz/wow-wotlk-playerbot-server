@@ -3,22 +3,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Preserve volume identity across the upstream move.
-# Without this, docker compose derives the project name from the upstream
-# tree's directory and creates new empty volumes.
-export COMPOSE_PROJECT_NAME=wow-wotlk-playerbot-server
-
-COMPOSE_ARGS=(
-    -f upstream/azerothcore-wotlk/docker-compose.yml
-    -f docker-compose.override.yml
-)
-
 # Refresh runtime configs from the user-owned source of truth.
 mkdir -p upstream/azerothcore-wotlk/env/dist/etc/modules
 cp -f config/modules/*.conf upstream/azerothcore-wotlk/env/dist/etc/modules/
 
 echo "Starting AzerothCore Playerbots stack..."
-docker compose "${COMPOSE_ARGS[@]}" up -d
+./compose.sh up -d
 
 echo
 echo -n "Waiting for worldserver to bind :8085 inside the container "
@@ -27,7 +17,7 @@ for i in $(seq 1 300); do
     if [ "$state" != "running" ]; then
         echo
         echo "ac-worldserver is in state '$state' — bailing." >&2
-        echo "Check: docker compose ${COMPOSE_ARGS[*]} logs ac-worldserver" >&2
+        echo "Check: ./compose.sh logs ac-worldserver" >&2
         exit 1
     fi
     # 8085 = 0x1F95 in /proc/net/tcp's hex local-address column.
@@ -40,8 +30,8 @@ for i in $(seq 1 300); do
         echo "  Auth:  127.0.0.1:3724"
         echo "  World: 127.0.0.1:8085"
         echo
-        echo "Logs:  docker compose ${COMPOSE_ARGS[*]} logs -f ac-worldserver"
-        echo "Stop:  docker compose ${COMPOSE_ARGS[*]} down"
+        echo "Logs:  ./compose.sh logs -f ac-worldserver"
+        echo "Stop:  ./stop.sh"
         exit 0
     fi
     printf "."
@@ -49,5 +39,5 @@ for i in $(seq 1 300); do
 done
 
 echo
-echo "Timed out after 600s. Check: docker compose ${COMPOSE_ARGS[*]} logs ac-worldserver" >&2
+echo "Timed out after 600s. Check: ./compose.sh logs ac-worldserver" >&2
 exit 1

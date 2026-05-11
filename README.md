@@ -26,10 +26,10 @@ Other commands:
 ./stop.sh                      # stops the stack (volumes preserved)
 ./backup.sh                    # dumps DBs to ~/Backups/wow-playerbots/
 ./restore.sh <file.sql.gz>     # restores a prior dump
-docker compose -f upstream/azerothcore-wotlk/docker-compose.yml \
-               -f docker-compose.override.yml \
-               logs -f ac-worldserver
+./compose.sh logs -f ac-worldserver   # any raw docker compose subcommand
 ```
+
+`./compose.sh` is a thin wrapper that pins `COMPOSE_PROJECT_NAME` and the two `-f` compose files for you, so anything you'd run as `docker compose <...>` can be run as `./compose.sh <...>`.
 
 ## Layout
 
@@ -37,7 +37,8 @@ docker compose -f upstream/azerothcore-wotlk/docker-compose.yml \
 .
 ├── README.md, CLAUDE.md           handoff docs
 ├── docker-compose.override.yml    my customizations on top of AC's compose
-├── start.sh / backup.sh / restore.sh
+├── compose.sh                     thin `docker compose` wrapper (pins project + -f files)
+├── start.sh / stop.sh / build.sh / backup.sh / restore.sh
 ├── config/
 │   └── modules/                   source-of-truth module configs
 │       ├── mod_ahbot.conf
@@ -58,7 +59,7 @@ docker compose -f upstream/azerothcore-wotlk/docker-compose.yml \
 ## Adding a new module
 
 1. Clone into `upstream/azerothcore-wotlk/modules/<dir-name>/`. The directory name must match the `Addmod_<NAME>Scripts` function in the module's `src/` (dashes → underscores) — otherwise the worldserver linker errors out. When in doubt, `grep -rE "void Add[a-zA-Z_]+Scripts"` the module's source first.
-2. Rebuild the image: `docker compose -f upstream/azerothcore-wotlk/docker-compose.yml -f docker-compose.override.yml build ac-worldserver ac-authserver ac-db-import`.
+2. Rebuild the image: `./compose.sh build ac-worldserver ac-authserver ac-db-import`.
 3. After the rebuild, copy the new module's `<name>.conf.dist` to `config/modules/<name>.conf` (entrypoint does not auto-convert module configs).
 4. Tune the conf, then `./start.sh`.
 
