@@ -4,11 +4,16 @@ A solo-friendly AzerothCore + mod-playerbots WoW 3.3.5a server. This repo holds 
 
 ## Quickstart
 
+Fresh clone:
+
 ```bash
-./start.sh
+./build.sh    # clones upstream repos at pinned SHAs and builds the docker images
+./start.sh    # brings the stack up
 ```
 
-The script ensures the latest user configs are deployed into the runtime location, brings up the docker compose stack, and waits for worldserver to bind its port.
+Subsequent runs: `./start.sh` alone is sufficient.
+
+`start.sh` ensures the latest user configs are deployed into the runtime location, brings up the docker compose stack, and waits for worldserver to bind its port.
 
 WoW client connects to:
 
@@ -56,6 +61,16 @@ docker compose -f upstream/azerothcore-wotlk/docker-compose.yml \
 2. Rebuild the image: `docker compose -f upstream/azerothcore-wotlk/docker-compose.yml -f docker-compose.override.yml build ac-worldserver ac-authserver ac-db-import`.
 3. After the rebuild, copy the new module's `<name>.conf.dist` to `config/modules/<name>.conf` (entrypoint does not auto-convert module configs).
 4. Tune the conf, then `./start.sh`.
+
+## Upstream pinning
+
+All upstream code (the AC fork + 7 community modules) lives under `upstream/` and is gitignored — only the pinned SHAs are tracked, in [`upstream.lock`](upstream.lock). Workflow:
+
+- `./build.sh` — clone any missing repos, checkout each at its pinned SHA, then build docker images.
+- `./build.sh --status` — read-only check of HEAD vs pinned per repo.
+- `./build.sh --update` — fetch each branch tip, checkout, and rewrite `upstream.lock`. Review `git diff upstream.lock` and commit if happy, then `./build.sh` to rebuild against the new SHAs.
+
+To edit an upstream file: make the change inside `upstream/<repo>/`, commit there, then bump that repo's SHA in `upstream.lock` to the new commit — otherwise the next `./build.sh` will reset HEAD and clobber the change.
 
 ## Notes
 

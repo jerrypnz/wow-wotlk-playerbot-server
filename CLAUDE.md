@@ -13,10 +13,16 @@ Upstream (gitignored): `upstream/azerothcore-wotlk/` — entire AC fork tree, in
 ## Build & run
 
 ```bash
+./build.sh                       # sync upstream repos to upstream.lock SHAs + docker compose build
+./build.sh --status              # read-only divergence report
+./build.sh --update              # fetch branch tips, checkout, rewrite upstream.lock (no build)
 ./start.sh                       # bring stack up; refreshes runtime configs from config/modules/
+./stop.sh                        # stop stack (volumes preserved)
 ./backup.sh                      # dump DBs to ~/Backups/wow-playerbots/
 ./restore.sh <file.sql.gz>       # restore a prior dump
 ```
+
+**Upstream pinning** — `upstream.lock` (TSV: path / remote / branch / sha) records the exact commit of each upstream repo. `./build.sh` reads it to clone/checkout. `./build.sh --update` is the only thing that mutates the lockfile. NEVER edit an upstream file and forget to bump `upstream.lock` to the new commit — the next `./build.sh` will reset HEAD and clobber your edits.
 
 For docker compose work that isn't wrapped by a script:
 

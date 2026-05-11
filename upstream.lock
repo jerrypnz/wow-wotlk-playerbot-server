@@ -1,0 +1,13 @@
+# upstream.lock — pinned SHAs for upstream repos.
+# Format: <path>\t<remote>\t<branch>\t<sha>
+# Edit by hand to roll forward/back, or run ./build.sh --update to fetch tips.
+# Order matters: the AC fork must be first so module paths (nested inside it) can be created.
+
+upstream/azerothcore-wotlk	https://github.com/mod-playerbots/azerothcore-wotlk.git	Playerbot	3258e4c78284076445843fd85e21e506dc10dd38
+upstream/azerothcore-wotlk/modules/mod-playerbots	https://github.com/mod-playerbots/mod-playerbots.git	master	da3237fa78549685c2531a5723503883da1b45b1
+upstream/azerothcore-wotlk/modules/mod-ah-bot	https://github.com/azerothcore/mod-ah-bot.git	master	a680cc1c98290713e9b3d3289544af78e5186dc1
+upstream/azerothcore-wotlk/modules/mod-aoe-loot	https://github.com/azerothcore/mod-aoe-loot.git	master	2ddf6ff75bdbfee3c81f2c149a07126f1d0bf200
+upstream/azerothcore-wotlk/modules/mod-assistant	https://github.com/noisiver/mod-assistant.git	master	c71ec20237bd828b09c47f0341af65614c67f258
+upstream/azerothcore-wotlk/modules/mod-junk-to-gold	https://github.com/noisiver/mod-junk-to-gold.git	master	2134690bb03899e5c9e44d0682e8e6abf0bbbaf2
+upstream/azerothcore-wotlk/modules/mod-player-bot-level-brackets	https://github.com/DustinHendrickson/mod-player-bot-level-brackets.git	main	b03737f70f086a0748a163a120b31c55182d24fe
+upstream/azerothcore-wotlk/modules/mod-solocraft	https://github.com/azerothcore/mod-solocraft.git	master	c3fb0b92b4372a9541f92cb4595e1ab08223e977
