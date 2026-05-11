@@ -18,6 +18,7 @@ WoW client connects to:
 Other commands:
 
 ```bash
+./stop.sh                      # stops the stack (volumes preserved)
 ./backup.sh                    # dumps DBs to ~/Backups/wow-playerbots/
 ./restore.sh <file.sql.gz>     # restores a prior dump
 docker compose -f upstream/azerothcore-wotlk/docker-compose.yml \
