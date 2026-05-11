@@ -1,0 +1,10 @@
+# Upstream tree — large, has its own .git, regenerable
+/upstream/
+
+# Local helpers / build artifacts
+/build*.log
+/.userstash/
+
+# macOS noise
+.DS_Store
+**/.DS_Store
