@@ -78,7 +78,6 @@ These exist in the DB volume and shouldn't surprise you:
 
 - mod-playerbots (the core of this server)
 - mod-ah-bot (auction house populator)
-- mod-aoe-loot
 - mod-assistant (utility NPC; entry 9000000 — spawn one-time via GM `.npc add`)
 - mod-junk-to-gold
 - mod-player-bot-level-brackets

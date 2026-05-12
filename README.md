@@ -44,14 +44,13 @@ Other commands:
 │       ├── mod_ahbot.conf
 │       ├── mod_player_bot_level_brackets.conf
 │       ├── Solocraft.conf
-│       ├── mod_aoe_loot.conf
 │       └── playerbots.conf
 └── upstream/                      gitignored
     └── azerothcore-wotlk/         entire AC fork checkout
         ├── .git/                  mod-playerbots/azerothcore-wotlk (Playerbot branch)
         ├── docker-compose.yml     AC's base compose
         ├── env/dist/              runtime state (DB volumes + bind-mount targets)
-        └── modules/               7 cloned modules (mod-playerbots, mod-ah-bot, …)
+        └── modules/               6 cloned modules (mod-playerbots, mod-ah-bot, …)
 ```
 
 `start.sh` copies `config/modules/*.conf` into `upstream/azerothcore-wotlk/env/dist/etc/modules/` on every run, so edits to the tracked configs go live on the next start.
