@@ -33,3 +33,5 @@ services:
       AC_MINDUALSPECLEVEL: "10"
       # Instant flight paths, toggleable per flightmaster (mode 2)
       AC_INSTANT_FLIGHT_PATHS: "2"
+      # Allow up to 5 primary professions per character (default 2, max 11)
+      AC_MAX_PRIMARY_TRADE_SKILL: "5"
