@@ -64,6 +64,8 @@ These are the things that have bitten us. Worth preserving across sessions:
 
 4. **Hearthstone cooldown override** lives in `acore_world.spell_cooldown_overrides` row Id=8690 (RecoveryTime=0). It's NOT in the `backup.sh` dump (acore_world is excluded). Survives normal restarts via the named volume. If acore_world ever gets wiped and re-seeded, re-insert this row.
 
+5. **AH bot quality distribution** lives in `acore_world.mod_auctionhousebot` (one row per AH: 2 Alliance, 6 Horde, 7 Neutral) — NOT in `mod_ahbot.conf`. The conf only holds class/binding/level filters and the seller's account/GUID. Quality split is per-bucket: `percent{grey,white,green,blue,purple,orange,yellow}items` for non-tradegoods, and the matching `*tradegoods` columns for trade goods. Current tuning: Items row is `0/12/18/10` (no whites, blue-leaning), TG row is the upstream default `27/12/10/1`. The module groups all non-tradegoods into one "Items" bucket — there's no separate per-class (armor/weapon vs consumable/recipe) quality split, but the conf's `VendorItems=0` + `OtherItems=0` filters make the Items pool predominantly drop-loot armor/weapons in practice. Values reload on worldserver restart. NOT in the `backup.sh` dump; if `acore_world` is reseeded, the upstream SQL will restore defaults (`10/30/8/2` for items) and you'll need to re-run the UPDATE.
+
 5. **mod-playerbots requires the fork.** `github.com/mod-playerbots/azerothcore-wotlk` on branch `Playerbot`. Upstream AzerothCore proper does NOT work. Some community modules also lag the fork — if a module fails to build, pin to an older commit/release of that module roughly contemporary with the fork's last update.
 
 ## Persistent test state
