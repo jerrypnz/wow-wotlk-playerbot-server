@@ -12,19 +12,20 @@ services:
       # rebalances the pool toward your level every 5 minutes.
       AC_AI_PLAYERBOT_ENABLE_PERIODIC_ONLINE_OFFLINE: "1"
       AC_AI_PLAYERBOT_PERIODIC_ONLINE_OFFLINE_RATIO: "2.0"
-      AC_RATE_XP_KILL: "3"
-      AC_RATE_XP_QUEST: "3"
-      AC_RATE_XP_QUEST_DF: "3"
-      AC_RATE_XP_EXPLORE: "3"
-      AC_RATE_XP_PET: "3"
+      AC_RATE_XP_KILL: "1"
+      AC_RATE_XP_QUEST: "1"
+      AC_RATE_XP_QUEST_DF: "1"
+      AC_RATE_XP_EXPLORE: "2"
+      AC_RATE_XP_PET: "2"
       # Gold: 5x from mob drops, quest rewards, and quest bonus money
       AC_RATE_DROP_MONEY: "5"
       AC_RATE_REWARDQUESTMONEY: "5"
       AC_RATE_REWARDBONUSMONEY: "5"
       # Reputation: 2x for solo grinds (Argent Dawn, Cenarion, etc.)
       AC_RATE_REPUTATION_GAIN: "2"
-      # Gathering professions level 2x faster
-      AC_SKILLGAIN_GATHERING: "2"
+      # Professions level 3x faster
+      AC_SKILLGAIN_GATHERING: "3"
+      AC_SKILLGAIN_CRAFTING: "3"
       # Cross-character mail is instant instead of 1 hour
       AC_MAILDELIVERYDELAY: "60"
       # Stay in XP range when wandering near bot group
