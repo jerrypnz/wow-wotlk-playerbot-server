@@ -18,6 +18,7 @@ Upstream (gitignored): `upstream/azerothcore-wotlk/` — entire AC fork tree, in
 ./build.sh --update              # fetch branch tips, checkout, rewrite upstream.lock (no build)
 ./start.sh                       # bring stack up; refreshes runtime configs from config/modules/
 ./stop.sh                        # stop stack (volumes preserved)
+./reload.sh                      # re-copy config/modules/*.conf + restart ac-worldserver
 ./backup.sh                      # dump DBs to ~/Backups/wow-playerbots/
 ./restore.sh <file.sql.gz>       # restore a prior dump
 ```
@@ -40,7 +41,7 @@ The `COMPOSE_PROJECT_NAME` pin inside `compose.sh` is **critical** — without i
 
 ```
 config/modules/<name>.conf          (source of truth, tracked)
-        ↓ copied by start.sh
+        ↓ copied by start.sh / reload.sh
 upstream/azerothcore-wotlk/env/dist/etc/modules/<name>.conf
         ↓ bind-mounted into ac-worldserver
 worldserver reads it at startup
@@ -48,7 +49,9 @@ worldserver reads it at startup
 
 To change a module config:
 1. Edit `config/modules/<name>.conf`
-2. `./start.sh` (if stack is down) or `$COMPOSE restart ac-worldserver` (live restart re-copies on next `./start.sh`; for live restart you can `cp config/modules/*.conf upstream/azerothcore-wotlk/env/dist/etc/modules/` manually before the restart)
+2. `./reload.sh` (stack already up — re-copies confs + restarts worldserver) or `./start.sh` (stack is down)
+
+AC's `.reload config` console command only reloads `worldserver.conf`; module confs are read once at startup, so a worldserver restart really is required.
 
 To override any AC conf value temporarily, use the `AC_<KEY>` env var convention in `docker-compose.override.yml` — AC converts the key with a specific rule (every camelCase boundary becomes `_`, dots become `_`, then upper, then prepend `AC_`). E.g. `AiPlayerbot.RandomBotMaxLevel` → `AC_AI_PLAYERBOT_RANDOM_BOT_MAX_LEVEL`.
 
