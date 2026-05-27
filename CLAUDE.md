@@ -61,28 +61,28 @@ These are the things that have bitten us. Worth preserving across sessions:
 
 1. **Docker stdin needs a pty.** When sending console commands to the worldserver from outside (e.g. `playerbots rndbot init`), `echo > /proc/1/fd/0` echoes to the TTY *output* — the command appears in `docker compose logs` but the worldserver never sees it. Use `docker attach` with a pty wrapper (Python `pty.openpty()` works headless). Verified failure: see the saved memory file `feedback_docker_console_input.md`. Verify behavior changes via DB / log side effects, not just by what shows up in `logs`.
 
-2. **Module directory name must match the loader function.** AC auto-generates `Addmod_<DIR_WITH_DASHES_TO_UNDERSCORES>Scripts` and links against the module's loader. If they don't match, you get `undefined reference to Addmod_XXX`. Specifically: the AH bot module is `mod-ah-bot` (dash between `ah` and `bot`) — cloning as `mod-ahbot` breaks the build. Always `grep -rE "void Add[a-zA-Z_]+Scripts"` the cloned module's `src/` before assuming the directory name is correct.
+2. **Module directory name must match the loader function.** AC auto-generates `Addmod_<DIR_WITH_DASHES_TO_UNDERSCORES>Scripts` and links against the module's loader. If they don't match, you get `undefined reference to Addmod_XXX`. Specifically: the AH bot module dir is `mod-ah-bot` (dash between `ah` and `bot`) — cloning as `mod-ahbot` breaks the build. We run the **mod-ah-bot-plus** fork there: its loader dual-defines both `Addmod_ah_botScripts()` and `Addmod_ah_bot_plusScripts()`, so it links cleanly at the `mod-ah-bot/` dir name (no rename needed). Always `grep -rE "void Add[a-zA-Z_]+Scripts"` the cloned module's `src/` before assuming the directory name is correct.
 
 3. **Module `.conf` files don't auto-create from `.dist`.** AC's entrypoint converts `worldserver.conf.dist → worldserver.conf` but skips modules. Every module either needs its `.conf` to exist in `config/modules/` (`start.sh` copies it into the runtime location) or you get a flood of `Missing property X.Y` warnings on `GetOption` calls — module still works at defaults, but logs are noise.
 
 4. **Hearthstone cooldown override** lives in `acore_world.spell_cooldown_overrides` row Id=8690 (RecoveryTime=0). It's NOT in the `backup.sh` dump (acore_world is excluded). Survives normal restarts via the named volume. If acore_world ever gets wiped and re-seeded, re-insert this row.
 
-5. **AH bot quality distribution** lives in `acore_world.mod_auctionhousebot` (one row per AH: 2 Alliance, 6 Horde, 7 Neutral) — NOT in `mod_ahbot.conf`. The conf only holds class/binding/level filters and the seller's account/GUID. Quality split is per-bucket: `percent{grey,white,green,blue,purple,orange,yellow}items` for non-tradegoods, and the matching `*tradegoods` columns for trade goods. Current tuning: Items row is `0/12/18/10` (no whites, blue-leaning), TG row is the upstream default `27/12/10/1`. The module groups all non-tradegoods into one "Items" bucket — there's no separate per-class (armor/weapon vs consumable/recipe) quality split, but the conf's `VendorItems=0` + `OtherItems=0` filters make the Items pool predominantly drop-loot armor/weapons in practice. Values reload on worldserver restart. NOT in the `backup.sh` dump; if `acore_world` is reseeded, the upstream SQL will restore defaults (`10/30/8/2` for items) and you'll need to re-run the UPDATE.
+5. **AH bot config is 100% file-based.** As of 2026-05-27 the AH bot is the **mod-ah-bot-plus** fork (`github.com/NathanHandley/mod-ah-bot-plus`, cloned at the `mod-ah-bot/` dir — see gotcha #2). Everything — quality distribution, item filters, pricing — lives in `config/modules/mod_ahbot.conf`. The old `acore_world.mod_auctionhousebot` DB table is **ignored** by this fork (its rows are dead; don't bother editing them). Quality is per-category × per-quality via `ListProportion.Category<X>.Quality<Y>` (categories: Armor, Weapon, TradeGood, Consumable, Gem, Recipe, …); pricing is predictable via `PriceMultiplier.*` + `AdvancedPricing.*` (no market-tracking like the old `UseMarketPriceForSeller`). Seller char is `GUIDs = 1003` (plural — supports multiple bot chars); target fill is `{Alliance,Horde,Neutral}.{Min,Max}Items = 2000`. We deliberately use the fork's Blizzlike quality defaults (green-leaning gear, few epics), NOT the old blue-leaning split. Since it's all in the tracked conf, it survives an `acore_world` reseed (no SQL to re-run). To change tuning: edit the conf → `./reload.sh` → flush+repopulate with `ahbot empty` then `ahbot update` at the worldserver console (gotcha #1's pty wrapper; commands are `ahbot ...` with NO leading dot at the console), or just let the 1-min sell cycles refill.
 
-5. **mod-playerbots requires the fork.** `github.com/mod-playerbots/azerothcore-wotlk` on branch `Playerbot`. Upstream AzerothCore proper does NOT work. Some community modules also lag the fork — if a module fails to build, pin to an older commit/release of that module roughly contemporary with the fork's last update.
+6. **mod-playerbots requires the fork.** `github.com/mod-playerbots/azerothcore-wotlk` on branch `Playerbot`. Upstream AzerothCore proper does NOT work. Some community modules also lag the fork — if a module fails to build, pin to an older commit/release of that module roughly contemporary with the fork's last update.
 
 ## Persistent test state
 
 These exist in the DB volume and shouldn't surprise you:
 
-- Account `AHBOT` (id 102), character `Marco` (guid 1003) — the mod-ah-bot daemon owner. Don't delete.
+- Account `AHBOT` (id 102), character `Marco` (guid 1003) — the AH bot (mod-ah-bot-plus) seller character; set as `GUIDs` in `mod_ahbot.conf`. Don't delete.
 - Bot pool: ~2000 randombot characters; ~1000 online at any time (periodic online/offline ratio 2.0).
 - Random bot level distribution is managed by `mod-player-bot-level-brackets` (dynamic mode, RealPlayerWeight=12).
 
 ## Installed modules (all under `upstream/azerothcore-wotlk/modules/`)
 
 - mod-playerbots (the core of this server)
-- mod-ah-bot (auction house populator)
+- mod-ah-bot-plus (auction house populator; NathanHandley fork, cloned at the `mod-ah-bot/` dir — config-driven, see gotcha #5)
 - mod-assistant (utility NPC; entry 9000000 — spawn one-time via GM `.npc add`)
 - mod-junk-to-gold
 - mod-player-bot-level-brackets
