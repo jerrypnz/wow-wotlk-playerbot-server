@@ -53,7 +53,15 @@ To change a module config:
 
 AC's `.reload config` console command only reloads `worldserver.conf`; module confs are read once at startup, so a worldserver restart really is required.
 
-To override any AC conf value temporarily, use the `AC_<KEY>` env var convention in `docker-compose.override.yml` — AC converts the key with a specific rule (every camelCase boundary becomes `_`, dots become `_`, then upper, then prepend `AC_`). E.g. `AiPlayerbot.RandomBotMaxLevel` → `AC_AI_PLAYERBOT_RANDOM_BOT_MAX_LEVEL`.
+To override any AC conf value temporarily, use the `AC_<KEY>` env var convention in `docker-compose.override.yml`. AC derives the name in `IniKeyToEnvVarKey` (`src/common/Configuration/Config.cpp`): `.`/` `/`-` → `_`; a `_` is inserted **only** at a lowercase→UPPERCASE boundary (`aB`→`A_B`) and at digit boundaries (`a1`→`A_1`, `1a`→`1_A`); then uppercase and prepend `AC_`. **Consecutive capitals do NOT split** — `MaxGroupXPDistance` → `AC_MAX_GROUP_XPDISTANCE` (not `..._XP_DISTANCE`). E.g. `AiPlayerbot.RandomBotMaxLevel` → `AC_AI_PLAYERBOT_RANDOM_BOT_MAX_LEVEL`, `MinDualSpecLevel` → `AC_MIN_DUAL_SPEC_LEVEL`. Env-var changes need a container **recreate** to take effect (`./compose.sh up -d ac-worldserver`), not just `restart`.
+
+**A wrong env-var name fails silently** (the override is simply never read — no warning). Always verify after editing: the worldserver logs `> Config: Found config value '<key>' from environment variable '<AC_VAR>'` at startup for every override it actually applies (but only when the value differs from the `.dist` default). So:
+
+```bash
+./compose.sh logs ac-worldserver | grep "from environment variable"
+```
+
+A non-default override **missing** from that list means the `AC_` name is wrong. This is how we caught five dead overrides (`AC_MINDUALSPECLEVEL`, `AC_MAILDELIVERYDELAY`, `AC_MAXGROUPXPDISTANCE`, `AC_RATE_REWARDQUESTMONEY`, `AC_RATE_REWARDBONUSMONEY`) that had silently done nothing — fixed 2026-06-03.
 
 ## Non-obvious gotchas
 
