@@ -86,6 +86,7 @@ These exist in the DB volume and shouldn't surprise you:
 - Account `AHBOT` (id 102), character `Marco` (guid 1003) — the AH bot (mod-ah-bot-plus) seller character; set as `GUIDs` in `mod_ahbot.conf`. Don't delete.
 - Bot pool: ~2000 randombot characters; ~1000 online at any time (periodic online/offline ratio 2.0).
 - Random bot level distribution is managed by `mod-player-bot-level-brackets` (dynamic mode, RealPlayerWeight=12).
+- Custom NPC `creature_template` entries from added modules: **55002** (npc-services), **601015** (npc-enchanter), **190010** (transmog). These are definitions only — they're placed in-world via one-time GM `.npc add`, so they won't appear until spawned. Same pattern as mod-assistant's 9000000.
 
 ## Installed modules (all under `upstream/azerothcore-wotlk/modules/`)
 
@@ -95,6 +96,10 @@ These exist in the DB volume and shouldn't surprise you:
 - mod-junk-to-gold
 - mod-player-bot-level-brackets
 - mod-solocraft
+- mod-npc-services (utility NPC — rename/customize/appearance/etc.; entry 55002; spawn one-time via GM `.npc add`. No config file, runs at defaults.)
+- mod-npc-enchanter (NPC that applies gear enchants; entry 601015 "Beauregard Boneglitter"; spawn via GM `.npc add`. Config `npc_enchanter.conf` — we set `Enchanter.Announce = 0` to avoid per-login spam from the ~1000 bots.)
+- mod-ptr-template (`.template list` / `.template apply` commands to instantly gear/level a char from Blizzlike/VMaNGOS preset sets; no NPC. Config `mod_ptr_template.conf`; `EnableApplySecurity`/`EnableListSecurity = 0` (the defaults) deliberately leave it usable by normal non-GM characters. `LoginTemplateIndex = 0` so it never auto-applies on bot login.)
+- mod-transmog (transmogrification NPC + account-wide appearance collection; entry 190010 "Ethereal Warpweaver"; spawn via GM `.npc add`. Config `transmog.conf` at defaults — collection system on, ~free cost, no token/premium gating. Stores player data in `acore_characters` tables `custom_transmogrification`, `custom_transmogrification_sets`, `custom_unlocked_appearances` — so it IS covered by `backup.sh`, unlike world-DB content.)
 
 ## Repo etiquette
 

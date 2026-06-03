@@ -10,3 +10,7 @@ upstream/azerothcore-wotlk/modules/mod-assistant	https://github.com/noisiver/mod
 upstream/azerothcore-wotlk/modules/mod-junk-to-gold	https://github.com/noisiver/mod-junk-to-gold.git	master	2134690bb03899e5c9e44d0682e8e6abf0bbbaf2
 upstream/azerothcore-wotlk/modules/mod-player-bot-level-brackets	https://github.com/DustinHendrickson/mod-player-bot-level-brackets.git	main	b03737f70f086a0748a163a120b31c55182d24fe
 upstream/azerothcore-wotlk/modules/mod-solocraft	https://github.com/azerothcore/mod-solocraft.git	master	c3fb0b92b4372a9541f92cb4595e1ab08223e977
+upstream/azerothcore-wotlk/modules/mod-npc-services	https://github.com/azerothcore/mod-npc-services.git	master	aa44c28acb21fdc1d45084788214f2eee2d5f87c
+upstream/azerothcore-wotlk/modules/mod-npc-enchanter	https://github.com/azerothcore/mod-npc-enchanter.git	master	af32add66eafc0e0eb8775999e76ceed75f18b74
+upstream/azerothcore-wotlk/modules/mod-ptr-template	https://github.com/azerothcore/mod-ptr-template.git	master	22572279d2e311c32940a5722adaece4ac53709a
+upstream/azerothcore-wotlk/modules/mod-transmog	https://github.com/azerothcore/mod-transmog.git	master	33ac64b2c305eb1b6fbc97310a7ecbc30c2ba4ef
